@@ -1,11 +1,11 @@
 asgiref==3.12.1
 cbor2==6.1.4
 cffi==2.1.1
-cryptography==50.0.1
+cryptography==51.0.1
 Django==5.2.20
-django-axes==8.3.1
+django-axes==9.1.0
 django-unfold==0.104.1
-gunicorn==26.0.0
+gunicorn==27.0.1
 iniconfig==2.3.0
 mozilla-django-oidc==4.0.1
 packaging==26.2
@@ -14,7 +14,7 @@ pyasn1==0.6.5
 pyasn1-modules==0.4.2
 pycparser==3.0
 Pygments==2.20.0
-pyOpenSSL==26.4.0
+pyOpenSSL==26.5.1
 pytest==9.1.1
 pytest-django==4.12.0
 sqlparse==0.6.0
