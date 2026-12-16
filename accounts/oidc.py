@@ -23,6 +23,7 @@ not an admin."""
 
 from urllib.parse import urlencode
 
+import jwt
 from django.conf import settings
 from django.core.exceptions import SuspiciousOperation
 from mozilla_django_oidc.auth import OIDCAuthenticationBackend
@@ -30,7 +31,28 @@ from mozilla_django_oidc.auth import OIDCAuthenticationBackend
 from .models import User
 
 
+# The HR system and the rota are separate machines. PyJWT refuses a token
+# stamped even a second in this machine's future, or a second past its
+# expiry, unless told how far two clocks may differ.
+CLOCK_LEEWAY_SECONDS = 60
+
+
 class PracticeAccountBackend(OIDCAuthenticationBackend):
+    def _verify_jws(self, payload, key):
+        """The library's check, with two changes. It allows the clocks to
+        differ by CLOCK_LEEWAY_SECONDS, where the library allows nothing. And
+        every refusal PyJWT can make (expired, not yet valid, bad signature,
+        malformed) is a refused sign-in: the library catches only the
+        malformed ones and lets the rest through as a server error. The
+        algorithm is the one in settings, never the one the token names."""
+        try:
+            return jwt.decode(payload, key, algorithms=[self.OIDC_RP_SIGN_ALGO],
+                              leeway=CLOCK_LEEWAY_SECONDS, options={"verify_aud": False})
+        except jwt.InvalidTokenError as refused:
+            raise SuspiciousOperation(
+                f"practice-account sign-in refused: ID token not accepted "
+                f"({type(refused).__name__})") from refused
+
     def filter_users_by_claims(self, claims):
         sub = str(claims.get("sub") or "")
         email = claims.get("email")
