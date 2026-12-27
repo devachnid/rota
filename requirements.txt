@@ -18,6 +18,6 @@ Pygments==2.20.0
 pyOpenSSL==26.5.1
 pytest==9.1.1
 pytest-django==4.12.0
-sqlparse==0.6.0
+sqlparse==0.6.1
 webauthn==3.0.0
 whitenoise==6.12.0
